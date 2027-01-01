@@ -14,7 +14,4 @@ button { @apply cursor-pointer rounded-full bg-white/10 px-4 py-2 transition hov
 .login { @apply grid min-h-screen place-items-center; }
 .panel { @apply w-full max-w-sm space-y-5 rounded-[2rem] border border-white/10 bg-white/5 p-8 text-center shadow-2xl shadow-black backdrop-blur-2xl; }
 .mark { @apply mx-auto grid size-14 place-items-center rounded-2xl bg-gradient-to-br from-sky-400 to-blue-700 text-xl; }
-.phone { @apply flex items-center rounded-2xl border border-white/10 bg-white/5 pl-4 text-lg focus-within:border-sky-400; }
-.phone input { @apply border-0 bg-transparent; }
-.otp { @apply text-center text-2xl tracking-[0.5em]; }
 .primary { @apply w-full bg-sky-500 py-3 font-medium text-black hover:bg-sky-400; }
