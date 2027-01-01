@@ -1,0 +1,3 @@
+{"name":"aries-ref-vault","private":true,"type":"module","scripts":{"dev":"next dev","build":"next build","start":"next start","typecheck":"tsc --noEmit","make-admin":"node --env-file=.env.local scripts/make-admin.mjs"},
+"dependencies":{"next":"^15.5.0","react":"^19.1.0","react-dom":"^19.1.0","firebase":"^12.0.0","firebase-admin":"^13.0.0","google-auth-library":"^10.0.0"},
+"devDependencies":{"typescript":"^5.9.0","@types/node":"^22","@types/react":"^19","@types/react-dom":"^19","tailwindcss":"^4","@tailwindcss/postcss":"^4"}}
