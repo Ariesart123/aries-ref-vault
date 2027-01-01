@@ -11,6 +11,7 @@ export async function POST(r: Request) {
   try {
     const { idToken } = await r.json();
     const t = await adminAuth().verifyIdToken(String(idToken), true);
+    if (t.firebase.sign_in_provider !== "phone") return fail("Sign in with your mobile number.", 403);
     if (t.role !== "admin" && t.role !== "user") return fail("This account has not been invited.", 403);
     if (Date.now() / 1000 - t.auth_time > 300) return fail("Sign in again", 401);
     const value = await adminAuth().createSessionCookie(idToken, { expiresIn: maxAge * 1000 });
