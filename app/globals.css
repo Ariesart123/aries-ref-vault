@@ -1,17 +1,17 @@
 @import "tailwindcss";
 :root { color-scheme: dark; }
 body { @apply min-h-screen bg-black text-zinc-100 antialiased; font-family: -apple-system, "SF Pro Display", "Segoe UI", sans-serif;
-  background-image: radial-gradient(60rem 30rem at 50% -10rem, #1b2a4a 0%, transparent 70%); background-repeat: no-repeat; }
-main { @apply mx-auto max-w-6xl p-5 space-y-7; }
-h1 { @apply text-3xl font-semibold tracking-tight; }
-a { @apply rounded-full px-3 py-2 text-sky-300 hover:bg-white/10; }
-input, select, textarea { @apply w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 outline-none transition focus:border-sky-400; }
-option { @apply bg-zinc-900; }
-button { @apply cursor-pointer rounded-full bg-white/10 px-4 py-2 transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-sky-400 disabled:opacity-50; }
+  background-image: radial-gradient(60rem 30rem at 50% -10rem, #33141a 0%, transparent 70%); background-repeat: no-repeat; }
+@layer base { body:not(:has(.app)) main { @apply mx-auto max-w-6xl p-5 space-y-7; } }
+@layer base { body:not(:has(.app)) h1 { @apply text-3xl font-semibold tracking-tight; } }
+@layer base { body:not(:has(.app)) a { @apply rounded-full px-3 py-2 text-red-300 hover:bg-white/10; } }
+@layer base { body:not(:has(.app)) input, body:not(:has(.app)) select, body:not(:has(.app)) textarea { @apply w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 outline-none transition focus:border-red-400; } }
+@layer base { body:not(:has(.app)) option { @apply bg-zinc-900; } }
+@layer base { body:not(:has(.app)) button { @apply cursor-pointer rounded-full bg-white/10 px-4 py-2 transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-red-400 disabled:opacity-50; } }
 .grid-cards { @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-3; }
 .card { @apply space-y-3 rounded-3xl border border-white/10 bg-white/5 p-3 shadow-2xl shadow-black/40 backdrop-blur-xl transition hover:border-white/25; }
 .row { @apply flex flex-wrap items-center gap-3; }
 .login { @apply grid min-h-screen place-items-center; }
 .panel { @apply w-full max-w-sm space-y-5 rounded-[2rem] border border-white/10 bg-white/5 p-8 text-center shadow-2xl shadow-black backdrop-blur-2xl; }
-.mark { @apply mx-auto grid size-14 place-items-center rounded-2xl bg-gradient-to-br from-sky-400 to-blue-700 text-xl; }
-.primary { @apply w-full bg-sky-500 py-3 font-medium text-black hover:bg-sky-400; }
+.mark { @apply mx-auto grid size-14 place-items-center rounded-2xl bg-gradient-to-br from-red-400 to-red-700 text-xl; }
+.primary { @apply w-full bg-red-500 py-3 font-medium text-black hover:bg-red-400; }
