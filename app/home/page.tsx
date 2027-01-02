@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import "@/app/vault.css";
+import JoinLink from "@/components/JoinLink";
 import Tabs from "@/components/Tabs";
 import { currentUser } from "@/lib/server";
 import { db, type Vault } from "@/lib/vaults";
@@ -20,7 +21,7 @@ export default async function Page() {
     </div>
     {!main && (asked ? <p className="muted">Main vault request sent. The site admin will review it.</p>
       : <form action={requestMain} className="fold"><button className="secondary-btn">Request Main vault access</button></form>)}
-    <h2>Your groups</h2>
+    <h2 id="groups">Your groups</h2><JoinLink />
     {!groups.length && <p className="muted">No groups yet. Create one, or open a group link someone sent you.</p>}
     <div className="video-grid">{groups.map(g => <a className="video-card group" href={`/${g.id}`} key={g.id}>{g.photo ? <img src={g.photo} alt="" /> : <b className="icon">{g.name[0].toUpperCase()}</b>}<strong>{g.name}</strong>
       <span>{g.members.length} members{g.owner === u.email && g.requests.length ? ` · ${g.requests.length} requests` : ""}</span></a>)}</div>

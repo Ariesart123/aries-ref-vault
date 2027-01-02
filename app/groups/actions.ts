@@ -49,13 +49,16 @@ export async function deleteGroup(id: string) {
 export async function addVideos(id: string, f: FormData) {
   const { ref } = await access(id);
   const category = text(f, "category", 60) || "Other";
-  const urls = text(f, "urls", 5000).split(/\s+/).filter(videoId).slice(0, 25);
+  const all = text(f, "urls", 5000).split(/\s+/).filter(Boolean);
+  const urls = all.filter(u => videoId(u)).slice(0, 25);
+  const skipped = all.filter(u => !urls.includes(u));
   await Promise.all(urls.map(async url => {
     const vid = videoId(url)!;
     const info = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`).then(r => r.json()).catch(() => null);
     await ref.collection("videos").doc(vid).set({ title: info?.title ?? "YouTube video", url, videoId: vid, category, tags: [], description: "", added: new Date().toISOString() });
   }));
   revalidatePath(`/${id}`);
+  return { added: urls.length, skipped };
 }
 export async function removeVideo(id: string, vid: string) {
   const { ref } = await access(id, true);

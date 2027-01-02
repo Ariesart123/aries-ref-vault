@@ -12,7 +12,7 @@ export default async function Page({ params }: { params: Promise<{ code: string 
   const u = await currentUser(); if (!u?.email) redirect(`/login?next=/${code}`);
   const id = code === "me" ? `me-${u.uid}` : code;
   let { ref, vault } = await load(id);
-  if (!vault && code === "me") { vault = { name: "Personal vault", photo: "", owner: u.email, members: [u.email], requests: [], personal: true }; await ref.set(vault); }
+  if (!vault && code === "me") { vault = { name: "My videos", photo: "", owner: u.email, members: [u.email], requests: [], personal: true }; await ref.set(vault); }
   if (!vault) notFound();
   const tabs = <Tabs main={u.role !== "guest"} />;
   if (!vault.members.includes(u.email)) return <div className="app solo"><main className="main">{tabs}<h1 className="heading">You don’t have access</h1>
@@ -21,6 +21,6 @@ export default async function Page({ params }: { params: Promise<{ code: string 
   const videos = (await ref.collection("videos").orderBy("added", "desc").get()).docs.map(d => ({ id: d.id, ...d.data() }) as Ref);
   const owner = vault.owner === u.email;
   return <div className="app solo"><main className="main">{tabs}
-    <Group id={id} vault={{ ...vault, requests: owner ? vault.requests : [] }} videos={videos} owner={owner} />
+    <Group id={id} vault={{ ...vault, name: vault.personal ? "My videos" : vault.name, requests: owner ? vault.requests : [] }} videos={videos} owner={owner} />
   </main></div>;
 }

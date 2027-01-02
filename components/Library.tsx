@@ -84,7 +84,7 @@ export default function Library({ refs, admin, logo }: { refs: Ref[]; admin: boo
     <main className="main">
       <header className="topbar">
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}><button className="icon-btn mobile-menu" aria-label="Open menu" onClick={() => setMenu(!menu)}>☰</button>
-          <div><div className="eyebrow">PERSONAL VIDEO LIBRARY</div><h1 className="heading">Your videos. <em>Your collection.</em></h1></div></div>
+          <div><div className="eyebrow">MAIN VAULT · SHARED WITH INVITED MEMBERS</div><h1 className="heading">Main vault. <em>Shared references.</em></h1></div></div>
         {admin && <div className="top-actions"><label className="secondary-btn" title="Change logo">{logo ? <img src={logo} alt="" /> : "◈"} Logo<input type="file" accept="image/*" hidden onChange={e => pickLogo(e.target.files?.[0])} /></label><button className="primary-btn" onClick={() => setDraft({})}>＋ Add video</button></div>}
       </header>
       <section className="stats">{([["Total videos", refs.length], ["To watch", refs.length - watched], ["Completed", watched], ["Favorites", refs.filter(r => marks.fav.includes(r.id)).length]] as const).map(([label, n]) =>
