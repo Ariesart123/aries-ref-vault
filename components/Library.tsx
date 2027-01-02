@@ -14,7 +14,7 @@ const api = async (method: string, body: object) => {
   return r.ok;
 };
 
-export default function Library({ refs, admin, logo }: { refs: Ref[]; admin: boolean; logo: string }) {
+export default function Library({ refs, admin, logo, header }: { header: React.ReactNode; refs: Ref[]; admin: boolean; logo: string }) {
   const [view, setView] = useState<keyof typeof VIEWS>("all"), [q, setQ] = useState(""), [cat, setCat] = useState("");
   const [oldest, setOldest] = useState(false), [list, setList] = useState(false), [menu, setMenu] = useState(false);
   const [marks, setMarks] = useState<Marks>({ fav: [], watched: [] });
@@ -81,7 +81,7 @@ export default function Library({ refs, admin, logo }: { refs: Ref[]; admin: boo
         {admin && <a className="side-link" href="/admin">Site control</a>}
         <button onClick={async () => { await fetch("/api/session", { method: "DELETE" }); location.assign("/login"); }}>Sign out</button></nav>
     </aside>
-    <main className="main">
+    <main className="main">{header}
       <header className="topbar">
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}><button className="icon-btn mobile-menu" aria-label="Open menu" onClick={() => setMenu(!menu)}>☰</button>
           <div><div className="eyebrow">MAIN VAULT · SHARED WITH INVITED MEMBERS</div><h1 className="heading">Main vault. <em>Shared references.</em></h1></div></div>
@@ -92,12 +92,12 @@ export default function Library({ refs, admin, logo }: { refs: Ref[]; admin: boo
       {playing && <Player key={playing.id} video={playing} watched={marks.watched.includes(playing.id)} fav={marks.fav.includes(playing.id)}
         toggle={k => toggle(k, playing.id)} step={step} close={() => setPlaying(null)} />}
       <section>
-        <div className="section-head"><div><h2>{VIEWS[view]}</h2></div><button className="secondary-btn" onClick={() => setOldest(!oldest)}>{oldest ? "↑ Oldest first" : "↓ Newest first"}</button></div>
+        <div className="section-head"><div><h2>{cat ? `${cat} · ${shown.length} video${shown.length === 1 ? "" : "s"}` : VIEWS[view]}</h2></div><button className="secondary-btn" onClick={() => setOldest(!oldest)}>{oldest ? "↑ Oldest first" : "↓ Newest first"}</button></div>
         <div className="toolbar"><div className="search-wrap"><span /><input className="search-input" placeholder="Search titles, notes, tags…" value={q} onChange={e => setQ(e.target.value)} /></div>
           <div className="view-toggle"><button aria-label="Grid view" className={list ? "" : "active"} onClick={() => setList(false)}>▦</button><button aria-label="List view" className={list ? "active" : ""} onClick={() => setList(true)}>☰</button></div></div>
         <div className="chips">{["", ...cats].map(c => <button key={c} className={`chip ${cat === c ? "active" : ""}`} onClick={() => setCat(c)}>{c || "All"}</button>)}</div>
         <div className={list ? "list-view" : "video-grid"}>
-          {!shown.length && <div className="empty"><h3>{refs.length ? "No matching videos" : "Your library is waiting"}</h3></div>}
+          {!shown.length && <div className="empty"><h3>{refs.length ? "No matching videos" : "Your library is waiting"}</h3>{(q || cat) && <button className="secondary-btn" onClick={() => { setQ(""); setCat(""); }}>Clear search and filters</button>}</div>}
           {shown.map(r => <article className="video-card" key={r.id}>
             <a className="thumb" href={r.url} aria-label={`Play ${r.title}`} onClick={e => { e.preventDefault(); setPlaying(r); scrollTo(0, 0); }}><img src={thumb(r.videoId)} alt="" loading="lazy" /><div className="card-play"><span>▶</span></div></a>
             <div className="card-body"><div className="card-meta"><span className="category-dot" /><span className="category">{r.category}</span>{marks.watched.includes(r.id) && <span className="watched">Watched</span>}</div>

@@ -16,6 +16,6 @@ export default function Admin({ users, groups }: { users: U[]; groups: G[] }) {
     <h2>Users</h2>{users.filter(u => has(u.email)).sort((x, y) => Number(y.wants) - Number(x.wants)).map(u => <div className="inline" key={u.uid}><span className="grow">{u.email} {u.role === "admin" && "(admin)"} {u.blocked && "(blocked)"} {u.wants && <b>· wants Main vault</b>}</span>
       {u.role !== "admin" && <><button className="secondary-btn" onClick={() => userAction(u.uid, u.role ? "ungrant" : "grant")}>{u.role ? "Remove main vault" : "Give main vault"}</button>
         <button className="secondary-btn" onClick={() => confirm(`${u.blocked ? "Unblock" : "Block"} ${u.email}?`) && userAction(u.uid, u.blocked ? "unblock" : "block")}>{u.blocked ? "Unblock" : "Block"}</button></>}</div>)}
-    <h2>Groups</h2>{groups.filter(g => has(g.name + g.owner)).map(g => <div className="inline" key={g.id}><span className="grow">{g.name} · {g.members} members · {g.owner}</span>
+    <h2>Groups</h2>{!groups.length && <p className="muted">No groups yet.</p>}{groups.filter(g => has(g.name + g.owner)).map(g => <div className="inline" key={g.id}><span className="grow">{g.name} · {g.members} members · {g.owner}</span>
       <button className="secondary-btn" onClick={() => confirm(`Permanently delete ${g.name}?`) && removeGroup(g.id)}>Delete</button></div>)}</>;
 }

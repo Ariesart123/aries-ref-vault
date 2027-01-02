@@ -73,3 +73,4 @@ body.player-mode #ytPlayer.study{position:relative;height:auto;aspect-ratio:16/9
 .crop{left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 999px #000b;border:1px solid #fff8}
 .secondary-btn.on{background:var(--accent);color:#fff}
 .tabs{flex-wrap:wrap}.tabs button{border:0;color:inherit;padding:9px 16px;border-radius:99px;background:transparent;font-size:13px;cursor:pointer;text-decoration:underline}
+.tabs{align-items:center}.tabs a[aria-current]{background:var(--accent);color:#fff}.muted{opacity:.75}

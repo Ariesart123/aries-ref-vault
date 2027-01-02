@@ -14,7 +14,7 @@ export default async function Page({ params }: { params: Promise<{ code: string 
   let { ref, vault } = await load(id);
   if (!vault && code === "me") { vault = { name: "My videos", photo: "", owner: u.email, members: [u.email], requests: [], personal: true }; await ref.set(vault); }
   if (!vault) notFound();
-  const tabs = <Tabs main={u.role !== "guest"} />;
+  const tabs = <Tabs />;
   if (!vault.members.includes(u.email)) return <div className="app solo"><main className="main">{tabs}<h1 className="heading">You don’t have access</h1>
     {vault.requests.includes(u.email) ? <p>Request sent. Wait for the group admin to approve it.</p>
       : <form action={requestAccess.bind(null, id)}><button className="primary-btn">Request access</button></form>}</main></div>;
