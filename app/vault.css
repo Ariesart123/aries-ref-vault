@@ -66,3 +66,9 @@ body.player-mode .player-top-actions .player-close{background:#282e37}
 .inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.inline .field{flex:1 1 180px;width:auto;margin:0}
 .group{display:flex;flex-direction:column;gap:6px;padding:16px;color:inherit;text-decoration:none}.group img,.avatar{width:48px;height:48px;border-radius:14px;object-fit:cover;margin-right:10px;vertical-align:middle}
 button.thumb{border:0;padding:0;width:100%;cursor:pointer}.manage{margin-top:40px}
+.muted{opacity:.6;font-size:13px}.grow{flex:1;overflow-wrap:anywhere}.icon{font-size:26px}
+.fold{margin:18px 0}.fold summary{cursor:pointer;display:inline-block;padding:10px 16px;border-radius:99px;background:var(--panel2);font-size:13px}
+body.player-mode #ytPlayer.study{position:relative;height:auto;aspect-ratio:16/9;overflow:hidden}
+.thirds,.crop{position:absolute;pointer-events:none}.thirds{inset:0;background:linear-gradient(90deg,transparent 33.2%,#fff8 33.33%,transparent 33.5%,transparent 66.5%,#fff8 66.66%,transparent 66.8%),linear-gradient(transparent 33.1%,#fff8 33.33%,transparent 33.6%,transparent 66.4%,#fff8 66.66%,transparent 66.9%)}
+.crop{left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 999px #000b;border:1px solid #fff8}
+.secondary-btn.on{background:var(--accent);color:#fff}

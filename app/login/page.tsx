@@ -19,7 +19,7 @@ export default function Login() {
       provider.setCustomParameters({ prompt: "select_account" });
       const { user } = await signInWithPopup(firebaseAuth(), provider);
       const r = await fetch("/api/session", { method: "POST", body: JSON.stringify({ idToken: await user.getIdToken(true) }) });
-      if (r.ok) { const next = new URLSearchParams(location.search).get("next") ?? ""; return location.assign(/^\/[\w-]+$/.test(next) ? next : "/"); }
+      if (r.ok) { const next = new URLSearchParams(location.search).get("next") ?? ""; return location.assign(/^\/[\w-]+$/.test(next) ? next : "/home"); }
       setMsg((await r.json()).error);
     } catch (err) { setMsg(`Sign in failed (${(err as { code?: string }).code ?? "network error"}).`); }
     setBusy(false);

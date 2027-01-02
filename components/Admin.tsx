@@ -1,25 +1,17 @@
 "use client";
 import { useState } from "react";
-import type { Ref } from "@/lib/video";
-export default function Admin({ refs, users }: { refs: Ref[]; users: { uid: string; email: string; status: string }[] }) {
-  const [msg, setMsg] = useState(""), [edit, setEdit] = useState<Ref | null>(null);
-  async function send(url: string, method: string, body: object) {
-    const r = await fetch(url, { method, body: JSON.stringify(body) }); const d = await r.json();
-    if (!r.ok) return setMsg(d.error);
-    location.reload();
-  }
-  const data = (e: React.FormEvent<HTMLFormElement>) => { e.preventDefault(); return Object.fromEntries(new FormData(e.currentTarget)); };
-  return <main><header className="row justify-between"><h1>Admin</h1><a href="/">Library</a></header>
-    <p>{refs.length} references, {new Set(refs.map(r => r.category)).size} categories, {users.filter(u => u.status === "user").length} invited users</p>
-    <p role="status" className="break-all text-amber-200">{msg}</p>
-    <form className="row" onSubmit={e => send("/api/users", "POST", data(e))}><input className="flex-1" name="email" type="email" placeholder="Google email to invite" required /><button>Invite</button></form>
-    {users.map(u => <div key={u.uid} className="row justify-between"><span>{u.email} ({u.status})</span>{u.status === "user" && <button onClick={() => confirm(`Revoke ${u.email}?`) && send("/api/users", "DELETE", { uid: u.uid })}>Revoke</button>}</div>)}
-    <form key={edit?.id ?? "new"} className="card" onSubmit={e => send("/api/refs", "POST", { ...data(e), id: edit?.id })}>
-      <input name="title" placeholder="Title" defaultValue={edit?.title} required /><input name="url" type="url" placeholder="YouTube link" defaultValue={edit?.url} required />
-      <input name="category" placeholder="Category" defaultValue={edit?.category} /><input name="tags" placeholder="Tags, comma separated" defaultValue={edit?.tags.join(", ")} />
-      <textarea name="description" placeholder="Description" defaultValue={edit?.description} />
-      <div className="row"><button>{edit ? "Save changes" : "Add reference"}</button>{edit && <button type="button" onClick={() => setEdit(null)}>Cancel</button>}</div></form>
-    {refs.map(r => <div key={r.id} className="row justify-between"><span>{r.title}</span><div className="row"><button onClick={() => setEdit(r)}>Edit</button>
-      <button onClick={() => confirm(`Delete ${r.title}?`) && send("/api/refs", "DELETE", { id: r.id })}>Delete</button></div></div>)}
-  </main>;
+import { removeGroup, userAction } from "@/app/admin/actions";
+type U = { uid: string; email: string; blocked: boolean; role: string };
+type G = { id: string; name: string; owner: string; members: number };
+export default function Admin({ users, groups }: { users: U[]; groups: G[] }) {
+  const [q, setQ] = useState("");
+  const has = (s: string) => s.toLowerCase().includes(q.toLowerCase());
+  return <><h1 className="heading">Site control</h1>
+    <section className="stats">{([["Users", users.length], ["Groups", groups.length], ["Main vault access", users.filter(u => u.role).length], ["Blocked", users.filter(u => u.blocked).length]] as const).map(([l, n]) => <div className="stat" key={l}><div className="stat-top">{l}</div><div className="stat-num">{n}</div></div>)}</section>
+    <input className="field" placeholder="Search users or groups" value={q} onChange={e => setQ(e.target.value)} />
+    <h2>Users</h2>{users.filter(u => has(u.email)).map(u => <div className="inline" key={u.uid}><span className="grow">{u.email} {u.role === "admin" && "(admin)"} {u.blocked && "(blocked)"}</span>
+      {u.role !== "admin" && <><button className="secondary-btn" onClick={() => userAction(u.uid, u.role ? "ungrant" : "grant")}>{u.role ? "Remove main vault" : "Give main vault"}</button>
+        <button className="secondary-btn" onClick={() => confirm(`${u.blocked ? "Unblock" : "Block"} ${u.email}?`) && userAction(u.uid, u.blocked ? "unblock" : "block")}>{u.blocked ? "Unblock" : "Block"}</button></>}</div>)}
+    <h2>Groups</h2>{groups.filter(g => has(g.name + g.owner)).map(g => <div className="inline" key={g.id}><span className="grow">{g.name} · {g.members} members · {g.owner}</span>
+      <button className="secondary-btn" onClick={() => confirm(`Permanently delete ${g.name}?`) && removeGroup(g.id)}>Delete</button></div>)}</>;
 }

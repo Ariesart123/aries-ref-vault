@@ -72,13 +72,13 @@ export default function Library({ refs, admin, logo }: { refs: Ref[]; admin: boo
   return <div className="app">
     <aside className={`sidebar ${menu ? "open" : ""}`}>
       <div className="brand"><div className="brand-icon">{logo ? <img src={logo} alt="" /> : "▶"}</div><div className="brand-name">Ref <span>Vault</span></div></div>
-      <a className="side-link" href="/me">Personal vault</a><a className="side-link" href="/groups">Groups</a>
+      <a className="side-link" href="/home">← Home</a>
       <div className="nav-label">LIBRARY</div>
       <nav className="nav">{(Object.keys(VIEWS) as (keyof typeof VIEWS)[]).map(k => <button key={k} className={view === k ? "active" : ""} onClick={() => { setView(k); setCat(""); setMenu(false); setPlaying(null); }}>{VIEWS[k]}{k === "all" && <span className="count">{refs.length}</span>}</button>)}</nav>
       <div className="nav-label" style={{ marginTop: 29 }}>YOUR SPACE</div>
       <nav className="nav"><button onClick={exportData}>Export library</button>
         {admin && <label className="side-link">Import backup<input type="file" accept="application/json" hidden onChange={e => importData(e.target.files?.[0])} /></label>}
-        {admin && <a className="side-link" href="/admin">Admin</a>}
+        {admin && <a className="side-link" href="/admin">Site control</a>}
         <button onClick={async () => { await fetch("/api/session", { method: "DELETE" }); location.assign("/login"); }}>Sign out</button></nav>
     </aside>
     <main className="main">

@@ -42,7 +42,7 @@ export async function deleteGroup(id: string) {
   const { ref, vault } = await access(id, true);
   if (vault.personal) return;
   await db().recursiveDelete(ref);
-  redirect("/groups");
+  redirect("/home");
 }
 export async function addVideos(id: string, f: FormData) {
   const { ref } = await access(id);
