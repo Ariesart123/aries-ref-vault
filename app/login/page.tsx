@@ -28,8 +28,8 @@ export default function Login() {
       setMsg((await r.json()).error);
     } catch (err) {
       const c = (err as { code?: string }).code ?? "network error";
-      if (c !== "auth/popup-closed-by-user" && c !== "auth/cancelled-popup-request")
-        setMsg(c === "auth/popup-blocked" ? "Your browser blocked the Google window. Allow pop-ups and try again." : `Sign in failed (${c}). Please try again.`);
+      if (c !== "auth/cancelled-popup-request")
+        setMsg(c === "auth/popup-closed-by-user" ? "Sign-in cancelled." : c === "auth/popup-blocked" ? "Your browser blocked the Google window. Allow pop-ups and try again." : `Sign in failed (${c}). Please try again.`);
     }
     setBusy(false);
   }
@@ -40,7 +40,7 @@ export default function Login() {
     <ul className="space-y-2 text-left text-sm text-zinc-300">
       <li><b>My videos:</b> your private collection, open to any Google account.</li>
       <li><b>Groups:</b> collect references with your team. Join by link, once the group admin approves.</li>
-      <li><b>Main vault:</b> the curated library. Sign in, then request access.</li>
+      <li><b>Main vault:</b> the curated library. Sign in, then request access. Aries, the site admin, reviews requests, with no fixed response time.</li>
     </ul>
     <button className="primary" onClick={signIn}>{busy ? "Waiting for Google… tap to retry" : "Continue with Google"}</button>
     <p role="alert" className="text-sm text-red-300">{msg}</p>

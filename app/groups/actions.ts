@@ -3,6 +3,8 @@ import { randomInt } from "node:crypto";
 import { FieldValue } from "firebase-admin/firestore";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { adminAuth } from "@/lib/server";
 import { db, load, me } from "@/lib/vaults";
 import { videoId } from "@/lib/video";
 
@@ -64,4 +66,19 @@ export async function requestMain() {
   const u = await me();
   await db().collection("access").doc(u.uid).set({ email: u.email, at: new Date().toISOString() });
   revalidatePath("/home");
+}
+export async function deleteAccount() {
+  const u = await me();
+  if (u.role === "admin") return "The admin account cannot be deleted here.";
+  const vaults = db().collection("vaults");
+  if ((await vaults.where("owner", "==", u.email).get()).docs.some(d => !d.data().personal)) return "Delete the groups you own first.";
+  await db().recursiveDelete(vaults.doc(`me-${u.uid}`));
+  for (const field of ["members", "requests"]) {
+    const found = await vaults.where(field, "array-contains", u.email).get();
+    await Promise.all(found.docs.map(d => d.ref.update({ [field]: FieldValue.arrayRemove(u.email) })));
+  }
+  await db().collection("access").doc(u.uid).delete();
+  await adminAuth().deleteUser(u.uid);
+  (await cookies()).delete("session");
+  redirect("/login");
 }
