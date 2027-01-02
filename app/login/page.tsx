@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useEffect, useState } from "react";
 import { initializeApp, getApps } from "firebase/app";
 import { getAuth, GoogleAuthProvider, signInWithPopup, browserPopupRedirectResolver, inMemoryPersistence, initializeAuth } from "firebase/auth";
@@ -40,7 +40,7 @@ export default function Login() {
     <ul className="space-y-2 text-left text-sm text-zinc-300">
       <li><b>My videos:</b> your private collection, open to any Google account.</li>
       <li><b>Groups:</b> collect references with your team. Join by link, once the group admin approves.</li>
-      <li><b>Main vault:</b> the curated library. Sign in, then request access. Aries, the site admin, reviews requests, with no fixed response time.</li>
+      <li><b>Main vault:</b> the curated library. Sign in, then request access. Aries, the site admin, reviews requests, with no fixed response time. The request sends only your Google email.</li>
     </ul>
     <button className="primary" onClick={signIn}>{busy ? "Waiting for Google… tap to retry" : "Continue with Google"}</button>
     <p role="alert" className="text-sm text-red-300">{msg}</p>
