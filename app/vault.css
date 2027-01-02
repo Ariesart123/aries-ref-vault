@@ -40,3 +40,29 @@ body.player-mode .player-top-actions .player-close{background:#282e37}
 
 
 .brand a,.sidebar a.side-link{color:inherit;text-decoration:none;display:block;padding:9px 12px;font-size:12px}
+
+.primary-btn,.secondary-btn{min-height:40px;padding:9px 16px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;cursor:pointer}
+.nav button,.sidebar .side-link{min-height:40px;font-size:13px;cursor:pointer}
+.card-actions button{width:34px;height:34px;font-size:15px;display:grid;place-items:center}
+.chip{min-height:34px;font-size:12px}.view-toggle button{width:38px;height:38px}
+.brand-icon img{width:100%;height:100%;object-fit:contain;border-radius:inherit}
+.top-actions{display:flex;gap:8px}.top-actions img{width:22px;height:22px;border-radius:6px}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.main,.main>section{min-width:0}
+@media(max-width:720px){
+ .sidebar{top:0;bottom:0;z-index:50;overflow-y:auto}
+ .mobile-menu{position:relative;z-index:60}
+ .topbar{flex-wrap:wrap;gap:12px;align-items:flex-start}.heading{font-size:24px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .toolbar{flex-wrap:wrap}.search-wrap{flex:1 1 100%}
+ .chips{overflow-x:auto;flex-wrap:nowrap}.chip{flex:none}
+ .video-grid{grid-template-columns:1fr}
+ .player-toolbar,.player-extra{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .modal{max-height:90dvh;overflow-y:auto}.form-row{grid-template-columns:1fr}
+}
+@media(max-width:720px){.top-actions .secondary-btn{display:inline-flex}}
+.app.solo{display:block}.tabs{display:flex;justify-content:center;gap:6px;margin-bottom:24px}
+.tabs a{color:inherit;text-decoration:none;padding:9px 16px;border-radius:99px;background:var(--panel2);font-size:13px}
+.inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.inline .field{flex:1 1 180px;width:auto;margin:0}
+.group{display:flex;flex-direction:column;gap:6px;padding:16px;color:inherit;text-decoration:none}.group img,.avatar{width:48px;height:48px;border-radius:14px;object-fit:cover;margin-right:10px;vertical-align:middle}
+button.thumb{border:0;padding:0;width:100%;cursor:pointer}.manage{margin-top:40px}

@@ -23,7 +23,7 @@ export async function currentUser() {
   if (!cookie) return null;
   try {
     const t = await adminAuth().verifySessionCookie(cookie, true);
-    return t.role === "admin" || t.role === "user" ? { uid: t.uid, role: t.role as string } : null;
+    return { uid: t.uid, email: t.email?.toLowerCase(), role: t.role === "admin" || t.role === "user" ? (t.role as string) : "guest" };
   } catch (e) { console.error("Session check failed:", (e as Error).message); return null; }
 }
 export const fail = (error: string, status: number) => Response.json({ error }, { status });
@@ -33,7 +33,7 @@ export const sameOrigin = (r: Request) => {
 export async function guard(r: Request, admin = false) {
   if (r.method !== "GET" && !sameOrigin(r)) return fail("Bad origin", 403);
   const u = await currentUser();
-  if (!u) return fail("Sign in again", 401);
+  if (!u || u.role === "guest") return fail("Sign in again", 401);
   if (admin && u.role !== "admin") return fail("Admins only", 403);
   return null;
 }

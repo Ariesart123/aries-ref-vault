@@ -38,3 +38,9 @@ export async function deleteRef(id: string) {
   if (i >= 0) await call(`References!A${i + 2}:H${i + 2}:clear`, "POST");
   cache = null;
 }
+export async function getLogo() {
+  return (await call<{ values?: string[][] }>("References!J1")).values?.[0]?.[0] ?? "";
+}
+export async function setLogo(logo: string) {
+  await call("References!J1?valueInputOption=RAW", "PUT", { values: [[logo]] });
+}

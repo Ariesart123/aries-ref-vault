@@ -1,5 +1,6 @@
 "use client";
 import "@/app/vault.css";
+import Player from "./Player";
 import { useEffect, useState } from "react";
 import { videoId, type Ref } from "@/lib/video";
 
@@ -13,11 +14,11 @@ const api = async (method: string, body: object) => {
   return r.ok;
 };
 
-export default function Library({ refs, admin }: { refs: Ref[]; admin: boolean }) {
+export default function Library({ refs, admin, logo }: { refs: Ref[]; admin: boolean; logo: string }) {
   const [view, setView] = useState<keyof typeof VIEWS>("all"), [q, setQ] = useState(""), [cat, setCat] = useState("");
   const [oldest, setOldest] = useState(false), [list, setList] = useState(false), [menu, setMenu] = useState(false);
   const [marks, setMarks] = useState<Marks>({ fav: [], watched: [] });
-  const [playing, setPlaying] = useState<Ref | null>(null), [draft, setDraft] = useState<Draft | null>(null), [quick, setQuick] = useState("");
+  const [playing, setPlaying] = useState<Ref | null>(null), [draft, setDraft] = useState<Draft | null>(null);
 
   useEffect(() => { try { const m = localStorage.getItem("marks"); if (m) setMarks(JSON.parse(m)); } catch (e) { console.warn(e); } }, []);
   useEffect(() => { document.body.classList.toggle("player-mode", !!playing); return () => document.body.classList.remove("player-mode"); }, [playing]);
@@ -26,16 +27,23 @@ export default function Library({ refs, admin }: { refs: Ref[]; admin: boolean }
     setMarks(next);
     try { localStorage.setItem("marks", JSON.stringify(next)); } catch (e) { console.warn(e); }
   };
-  const cats = [...new Set(refs.map(r => r.category))];
-  const shown = refs.filter(r => (view === "all" || (view === "favorites" ? marks.fav.includes(r.id) : marks.watched.includes(r.id) === (view === "watched")))
-    && (!cat || r.category === cat) && [r.title, r.description, r.category, ...r.tags].join(" ").toLowerCase().includes(q.toLowerCase()));
+  const inView = refs.filter(r => view === "all" || (view === "favorites" ? marks.fav.includes(r.id) : marks.watched.includes(r.id) === (view === "watched")));
+  const cats = [...new Set(inView.map(r => r.category))];
+  const shown = inView.filter(r => (!cat || r.category === cat) && [r.title, r.description, r.category, ...r.tags].join(" ").toLowerCase().includes(q.toLowerCase()));
   if (oldest) shown.reverse();
   const watched = refs.filter(r => marks.watched.includes(r.id)).length;
 
-  async function add(url: string) {
-    let title = "";
-    if (videoId(url)) try { title = (await (await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`)).json()).title; } catch (e) { console.warn(e); }
-    setDraft({ url, title });
+  function pickLogo(file?: File) {
+    if (!file) return;
+    const img = new Image();
+    img.onload = async () => {
+      const c = document.createElement("canvas"); c.width = c.height = 96;
+      const k = 96 / Math.max(img.width, img.height);
+      c.getContext("2d")!.drawImage(img, (96 - img.width * k) / 2, (96 - img.height * k) / 2, img.width * k, img.height * k);
+      const r = await fetch("/api/logo", { method: "POST", body: JSON.stringify({ logo: c.toDataURL("image/png") }) });
+      if (r.ok) location.reload(); else alert((await r.json()).error);
+    };
+    img.src = URL.createObjectURL(file);
   }
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -63,9 +71,10 @@ export default function Library({ refs, admin }: { refs: Ref[]; admin: boolean }
 
   return <div className="app">
     <aside className={`sidebar ${menu ? "open" : ""}`}>
-      <div className="brand"><div className="brand-icon">▶</div><div className="brand-name">Ref <span>Vault</span></div></div>
+      <div className="brand"><div className="brand-icon">{logo ? <img src={logo} alt="" /> : "▶"}</div><div className="brand-name">Ref <span>Vault</span></div></div>
+      <a className="side-link" href="/me">Personal vault</a><a className="side-link" href="/groups">Groups</a>
       <div className="nav-label">LIBRARY</div>
-      <nav className="nav">{(Object.keys(VIEWS) as (keyof typeof VIEWS)[]).map(k => <button key={k} className={view === k ? "active" : ""} onClick={() => { setView(k); setMenu(false); }}>{VIEWS[k]}{k === "all" && <span className="count">{refs.length}</span>}</button>)}</nav>
+      <nav className="nav">{(Object.keys(VIEWS) as (keyof typeof VIEWS)[]).map(k => <button key={k} className={view === k ? "active" : ""} onClick={() => { setView(k); setCat(""); setMenu(false); setPlaying(null); }}>{VIEWS[k]}{k === "all" && <span className="count">{refs.length}</span>}</button>)}</nav>
       <div className="nav-label" style={{ marginTop: 29 }}>YOUR SPACE</div>
       <nav className="nav"><button onClick={exportData}>Export library</button>
         {admin && <label className="side-link">Import backup<input type="file" accept="application/json" hidden onChange={e => importData(e.target.files?.[0])} /></label>}
@@ -76,25 +85,12 @@ export default function Library({ refs, admin }: { refs: Ref[]; admin: boolean }
       <header className="topbar">
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}><button className="icon-btn mobile-menu" aria-label="Open menu" onClick={() => setMenu(!menu)}>☰</button>
           <div><div className="eyebrow">PERSONAL VIDEO LIBRARY</div><h1 className="heading">Your videos. <em>Your collection.</em></h1></div></div>
-        {admin && <div className="top-actions"><button className="primary-btn" onClick={() => setDraft({})}>＋ Add video</button></div>}
+        {admin && <div className="top-actions"><label className="secondary-btn" title="Change logo">{logo ? <img src={logo} alt="" /> : "◈"} Logo<input type="file" accept="image/*" hidden onChange={e => pickLogo(e.target.files?.[0])} /></label><button className="primary-btn" onClick={() => setDraft({})}>＋ Add video</button></div>}
       </header>
-      <section className="hero">
-        <div><h2>Save it now. Find it anytime.</h2><p>{admin ? "Drop a YouTube link below and build your own curated video library." : "Browse your curated video library."}</p>
-          {admin && <div className="add-row"><input className="url-input" placeholder="Paste YouTube URL here…" value={quick} onChange={e => setQuick(e.target.value)} /><button className="primary-btn" onClick={() => add(quick)}>Save video →</button></div>}</div>
-        <div className="hero-art"><div className="play-tile">▶</div></div>
-      </section>
       <section className="stats">{([["Total videos", refs.length], ["To watch", refs.length - watched], ["Completed", watched], ["Favorites", refs.filter(r => marks.fav.includes(r.id)).length]] as const).map(([label, n]) =>
         <div className="stat" key={label}><div className="stat-top">{label}</div><div className="stat-num">{n}</div></div>)}</section>
-      {playing && <section className="player-panel open">
-        <div className="player-top"><h2>{playing.title}</h2><button className="player-close" onClick={() => setPlaying(null)}>← Back to library</button></div>
-        <div className="player-stage"><div id="ytPlayer"><iframe src={`https://www.youtube.com/embed/${playing.videoId}?autoplay=1&rel=0`} title={playing.title} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" /></div></div>
-        <div className="player-content"><div className="player-toolbar">
-          <button className="secondary-btn" onClick={() => step(-1)}>← Previous</button><button className="secondary-btn" onClick={() => step(1)}>Next →</button>
-          <button className="secondary-btn" onClick={() => toggle("watched", playing.id)}>{marks.watched.includes(playing.id) ? "✓ Watched" : "Mark watched"}</button>
-          <button className="secondary-btn" onClick={() => toggle("fav", playing.id)}>{marks.fav.includes(playing.id) ? "♥ Favorite" : "♡ Favorite"}</button>
-          <button className="secondary-btn" onClick={() => navigator.clipboard.writeText(playing.url)}>⧉ Copy video link</button></div>
-          <p className="player-hint">{playing.description}</p></div>
-      </section>}
+      {playing && <Player key={playing.id} video={playing} watched={marks.watched.includes(playing.id)} fav={marks.fav.includes(playing.id)}
+        toggle={k => toggle(k, playing.id)} step={step} close={() => setPlaying(null)} />}
       <section>
         <div className="section-head"><div><h2>{VIEWS[view]}</h2></div><button className="secondary-btn" onClick={() => setOldest(!oldest)}>{oldest ? "↑ Oldest first" : "↓ Newest first"}</button></div>
         <div className="toolbar"><div className="search-wrap"><span /><input className="search-input" placeholder="Search titles, notes, tags…" value={q} onChange={e => setQ(e.target.value)} /></div>
@@ -117,10 +113,10 @@ export default function Library({ refs, admin }: { refs: Ref[]; admin: boolean }
     </main>
     {draft && <div className="modal-backdrop show"><div className="modal">
       <div className="modal-head"><h3>{draft.id ? "Edit video details" : "Add to your library"}</h3><button className="close" onClick={() => setDraft(null)}>×</button></div>
-      <form onSubmit={save}>
+      <form onSubmit={save}><datalist id="cats">{[...new Set(["Tutorials", "Inspiration", "Music", ...refs.map(r => r.category)])].map(c => <option key={c} value={c} />)}</datalist>
         <label className="form-label">YOUTUBE URL *</label><input className="field" name="url" required defaultValue={draft.url} />
         <label className="form-label">VIDEO TITLE *</label><input className="field" name="title" required defaultValue={draft.title} />
-        <div className="form-row"><div><label className="form-label">CATEGORY</label><input className="field" name="category" defaultValue={draft.category ?? "Tutorials"} /></div><div><label className="form-label">TAGS</label><input className="field" name="tags" defaultValue={draft.tags} /></div></div>
+        <div className="form-row"><div><label className="form-label">CATEGORY</label><input className="field" name="category" list="cats" defaultValue={draft.category ?? "Tutorials"} /></div><div><label className="form-label">TAGS</label><input className="field" name="tags" defaultValue={draft.tags} /></div></div>
         <label className="form-label">YOUR NOTES</label><textarea className="field textarea" name="description" defaultValue={draft.description} />
         <div className="modal-actions"><button type="button" className="secondary-btn" onClick={() => setDraft(null)}>Cancel</button><button className="primary-btn">Save to library</button></div>
       </form></div></div>}
