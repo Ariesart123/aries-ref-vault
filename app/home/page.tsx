@@ -28,3 +28,5 @@ export default async function Page() {
     {u.role !== "admin" && <DeleteAccount />}
   </main></div>;
 }
+
+export const metadata = { title: "Home" };

@@ -11,3 +11,5 @@
     <p><a href="https://policies.google.com/privacy">Google privacy policy</a> <a href="https://www.youtube.com/t/terms">YouTube terms</a> <a href="https://vercel.com/legal/privacy-policy">Vercel privacy policy</a></p>
     <a href="/login">Back to sign in</a></main>;
 }
+
+export const metadata = { title: "Privacy" };

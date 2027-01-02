@@ -14,3 +14,5 @@ export default async function Page() {
       groups={groups.map(g => ({ id: g.id, name: g.name, owner: g.owner, members: g.members.length }))} />
   </main></div>;
 }
+
+export const metadata = { title: "Site control" };
