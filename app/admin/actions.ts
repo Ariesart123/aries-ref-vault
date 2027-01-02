@@ -9,7 +9,8 @@ export async function userAction(uid: string, action: "block" | "unblock" | "gra
   if (u.customClaims?.role === "admin") return;
   if (action === "block" || action === "unblock") await a.updateUser(uid, { disabled: action === "block" });
   else await a.setCustomUserClaims(uid, action === "grant" ? { role: "user" } : null);
-  await a.revokeRefreshTokens(uid);
+  if (action === "grant" || action === "block") await db().collection("access").doc(uid).delete();
+  if (action !== "grant") await a.revokeRefreshTokens(uid);
   revalidatePath("/admin");
 }
 export async function removeGroup(id: string) {

@@ -60,3 +60,8 @@ export async function removeVideo(id: string, vid: string) {
   await ref.collection("videos").doc(vid).delete();
   revalidatePath(`/${id}`);
 }
+export async function requestMain() {
+  const u = await me();
+  await db().collection("access").doc(u.uid).set({ email: u.email, at: new Date().toISOString() });
+  revalidatePath("/home");
+}

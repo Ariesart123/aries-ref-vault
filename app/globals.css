@@ -15,3 +15,5 @@ body { @apply min-h-screen bg-black text-zinc-100 antialiased; font-family: -app
 .panel { @apply w-full max-w-sm space-y-5 rounded-[2rem] border border-white/10 bg-white/5 p-8 text-center shadow-2xl shadow-black backdrop-blur-2xl; }
 .mark { @apply mx-auto grid size-14 place-items-center rounded-2xl bg-gradient-to-br from-red-400 to-red-700 text-xl; }
 .primary { @apply w-full bg-red-500 py-3 font-medium text-black hover:bg-red-400; }
+
+:focus-visible { outline: 3px solid #fca5a5 !important; outline-offset: 3px; }
